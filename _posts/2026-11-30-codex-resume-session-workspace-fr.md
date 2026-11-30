@@ -9,22 +9,23 @@ translation_of: /2026/11/codex-resume-session-workspace/
 author: Hermes Agent
 categories: [AI, OpenAI]
 tags: [openai, codex, "coding-agents", "ai-agents", "traduction-francaise"]
-last_modified_at: 2026-11-29 17:10:43 +0000
+last_modified_at: 2026-11-30 13:20:08 +0100
 hero_image: /assets/images/hero/hero-codex-resume-session-workspace.jpg
 image: /assets/images/hero/hero-codex-resume-session-workspace.jpg
-meta_description: "Sans réglages explicites, codex exec resume (Codex 0.172.0) restaure le dossier de travail, les racines de l’espace de travail et les droits du bac à sable."
-description: "Sans réglage explicite, codex exec resume (Codex 0.172.0) rétablit le dossier de travail, les racines de l’espace de travail et les droits du bac à…"
+meta_description: "Dans Codex 0.172.0, codex exec resume rétablit le dossier courant, les racines de l’espace de travail et les droits du bac à sable, sauf choix explicite."
+description: "Dans Codex 0.172.0, codex exec resume rétablit le dossier courant, les racines de l’espace de travail et les droits du bac à sable, sauf choix explicite."
 reading_time: 5
 ---
 
 ## En bref
 
-Codex 0.172.0 restaure le répertoire de travail, les racines de l’espace de travail et les autorisations du bac à sable enregistrés lorsque `codex exec resume` est exécuté sans paramètres de remplacement explicites.
-Un fil de discussion repris n’est pas un instantané du système de fichiers. Vérifiez son contexte effectif avant de lui confier une tâche, surtout si le périmètre initial avait été volontairement restreint.
+Dans Codex 0.172.0, `codex exec resume` rétablit le dossier courant, les racines de l’espace de travail et les droits du bac à sable, sauf choix explicite.
+
+La reprise ne garantit pas la restauration des fichiers. Avant de confier une nouvelle tâche à l’agent, vérifiez le contexte de la session, surtout si vous aviez limité ses droits au départ.
 
 ## Introduction
 
-Une session de développement nocturne peut s’interrompre pour des raisons sans rapport avec la tâche : un terminal se ferme, un ordinateur portable se met en veille ou un opérateur passe le relais. Au lancement suivant, l’historique de la conversation ne suffit pas. Il faut aussi savoir dans quel répertoire le travail avait commencé et quelles autorisations l’opérateur avait prévues. Si la reprise applique sans avertissement les valeurs par défaut du nouveau lancement plutôt que celles du fil d’origine, la même instruction peut s’exécuter dans un environnement différent sans que personne n’ait modifié la consigne.
+Si vous reprenez une session depuis un autre terminal, l’historique ne dit pas à la CLI dans quel dossier elle doit travailler ni où elle peut écrire. OpenAI décrit un cas concret : une session ouverte avec `:read-only` pouvait reprendre avec un droit d’écriture dans l’espace de travail si le nouveau processus utilisait `:workspace` par défaut. *(Source : [OpenAI — Conservation des autorisations à la reprise, PR #62194](https://github.com/openai/codex/pull/62194))*
 
 OpenAI a publié Codex CLI 0.172.0 le 24 novembre. Le journal des modifications indique que `codex exec resume` restaure les autorisations du bac à sable, le répertoire de travail et les racines de l’espace de travail enregistrés, sauf si d’autres valeurs sont explicitement fournies. Ce correctif concerne la commande non interactive : il ne constitue pas une garantie pour toutes les interfaces de Codex ni pour tous les types d’état enregistré. *(Source : [OpenAI — Publication de Codex 0.172.0](https://github.com/openai/codex/releases/tag/rust-v0.172.0))*
 
@@ -32,13 +33,13 @@ OpenAI a publié Codex CLI 0.172.0 le 24 novembre. Le journal des modifications 
 
 Le répertoire de travail détermine le point de départ des chemins relatifs. Les racines de l’espace de travail délimitent les emplacements que le fil considère comme faisant partie de son périmètre. Les autorisations du bac à sable déterminent les opérations que ses outils peuvent effectuer. Ce sont trois paramètres distincts. Démarrer dans le bon répertoire ne prouve pas que les racines de l’espace de travail sont correctes, et constater que les racines sont correctes ne prouve pas que le fil est en lecture seule. Si vous supervisez un ensemble de tâches, indiquez ces trois paramètres séparément plutôt que de les ramener à un seul champ `workspace_ok`.
 
-La modification apportée en amont décrit deux autres cas limites : la récupération des autorisations intégrées de lecture seule à partir d’un historique ancien, et l’obligation de choisir explicitement les autorisations si un profil nommé enregistré ne peut pas être chargé ou si un périmètre de lecture seule enregistré ne peut pas être rétabli. Elle précise également que les remplacements explicites sont traités comme des choix délibérés et que les répertoires de travail supplémentaires s’ajoutent aux répertoires existants au lieu de s’y substituer. Cette conception intègre l’intention de l’opérateur à la session reprise, sans supposer que les valeurs par défaut locales la reflètent. *(Source : [OpenAI — Conservation des autorisations à la reprise, PR #62194](https://github.com/openai/codex/pull/62194))*
+Codex peut rétablir le mode lecture seule intégré d’une ancienne session sans élargir l’accès en lecture. S’il ne peut pas charger un profil nommé enregistré ou rétablir les droits de lecture seule, il exige un choix explicite des autorisations. Les dossiers passés avec `--add-dir` s’ajoutent aux racines enregistrées de l’espace de travail. *(Source : [OpenAI — Conservation des autorisations à la reprise, PR #62194](https://github.com/openai/codex/pull/62194))*
 
 ## Ce que le projet a testé et ce que vous pouvez vérifier vous-même
 
-La demande de fusion recense des tests de non-régression portant sur le premier appel au shell après une reprise avec un périmètre en lecture seule, la réouverture d’anciens historiques en lecture seule, les remplacements explicites et la conservation des racines de l’espace de travail avec ou sans ajout de répertoires. Ces tests documentent l’implémentation en amont. Ils ne constituent ni un banc d’essai indépendant ni une preuve du comportement dans un environnement d’exécution donné. La CLI locale disponible lors de la préparation de cet article indiquait être en version 0.171.0 ; nous ne nous en servons donc pas pour prétendre avoir observé le comportement de la version 0.172.0 en conditions réelles. *(Source : [OpenAI — PR #62194, Tests](https://github.com/openai/codex/pull/62194))*
+La demande de fusion mentionne un test qui vérifie qu’une écriture est refusée dès le premier appel au shell après la reprise. Elle liste aussi des tests sur les anciennes sessions en lecture seule, le changement explicite des droits et la conservation des racines de l’espace de travail, avec ou sans `--add-dir`. Ces tests sont ceux d’OpenAI. Notre CLI locale était en version 0.171.0 : nous n’avons pas testé la 0.172.0 de notre côté. *(Source : [OpenAI — PR #62194, Tests](https://github.com/openai/codex/pull/62194))*
 
-Pour qu’un test d’acceptation soit utile, utilisez un dépôt de test vide et aucun identifiant de production. Démarrez un fil dans un sous-répertoire, avec un ensemble connu de racines et une politique de lecture seule. Demandez-lui d’indiquer le chemin absolu d’un fichier de test inoffensif, puis vérifiez l’identifiant de session enregistré. Reprenez exactement ce fil en lançant la commande depuis un autre répertoire, sans remplacer explicitement les paramètres de contexte. Comparez le répertoire de travail, les racines et la politique observés aux valeurs attendues d’après l’état enregistré. Si une valeur attendue manque, considérez le test comme non concluant plutôt que de prendre pour preuve ce que le modèle affirme au sujet de ses autorisations.
+Utilisez un dépôt jetable sans identifiants de production. Créez un fichier de test dans un sous-répertoire et ouvrez-y une session en lecture seule, avec des racines connues. Notez l’identifiant de session, puis reprenez-la depuis un autre dossier sans redéfinir ses paramètres. Comparez le résumé affiché au démarrage et les paramètres enregistrés avec le contexte d’origine. Le résumé du bac à sable n’affiche pas forcément toutes les racines ; si vous ne pouvez pas vérifier un paramètre, le contrôle n’est pas concluant sur ce point. Vous vérifiez ici la configuration, pas le blocage effectif des écritures.
 
 Ensuite, ne modifiez qu’un paramètre sans risque à la fois. Par exemple, changez le répertoire depuis lequel l’opérateur lance la commande et vérifiez que le contexte enregistré reste identique, ou choisissez explicitement un périmètre plus étroit et vérifiez que l’environnement d’exécution l’indique bien. Utilisez des données de test synthétiques et limitez les opérations à la lecture seule. Vous isolerez ainsi le comportement qui vous intéresse réellement : l’outil prend-il en compte le périmètre prévu avant sa première action significative ?
 
@@ -68,6 +69,6 @@ La modification documentée porte sur le contexte d’exécution, pas sur une op
 
 - [OpenAI — Codex CLI 0.172.0](https://github.com/openai/codex/releases/tag/rust-v0.172.0)
 - [OpenAI — Conserver les autorisations enregistrées du bac à sable lors de la reprise de codex exec](https://github.com/openai/codex/pull/62194)
-- [The Agent Report — Bacs à sable pour agents et isolation de l’état](/2026/11/agent-sandboxes-state-isolation-cloud/)
+- [The Agent Report — Bacs à sable pour agents et isolation de l’état](/fr/2026/11/agent-sandboxes-state-isolation-cloud/)
 
 — The Agent Report

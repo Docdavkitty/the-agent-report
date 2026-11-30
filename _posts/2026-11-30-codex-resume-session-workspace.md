@@ -9,7 +9,7 @@ categories: [AI, OpenAI]
 tags: [openai, codex, coding-agents, ai-agents]
 hero_image: /assets/images/hero/hero-codex-resume-session-workspace.jpg
 image: /assets/images/hero/hero-codex-resume-session-workspace.jpg
-last_modified_at: 2026-11-29 12:00:00 +0200
+last_modified_at: 2026-11-30 13:20:08 +0100
 reading_time: 5
 meta_description: "Codex 0.172.0 restores the saved working directory, workspace roots and sandbox permissions when codex exec resume runs without explicit overrides."
 description: "Codex 0.172.0 restores the saved working directory, workspace roots and sandbox permissions when codex exec resume runs without explicit overrides."
@@ -17,12 +17,13 @@ description: "Codex 0.172.0 restores the saved working directory, workspace root
 
 ## TL;DR
 
-Codex 0.172.0 restores the saved working directory, workspace roots and sandbox permissions when `codex exec resume` runs without explicit overrides.
+According to the release notes, `codex exec resume` restores the saved working directory, workspace roots and sandbox permissions unless you override them. *(Source : [OpenAI — Codex 0.172.0 release](https://github.com/openai/codex/releases/tag/rust-v0.172.0))*
+
 A resumed thread is not a filesystem snapshot. Verify its effective context before handing it work, especially if the original scope was deliberately narrow.
 
 ## Introduction
 
-An overnight coding session can end for reasons that have nothing to do with the task: a terminal closes, a laptop sleeps, or an operator hands off a job. The next invocation needs more than a conversation transcript. It needs to know which directory the work was anchored in and which permissions the operator intended. If resume silently takes its defaults from the new invocation instead of the original thread, the same instruction can run in a different environment without anyone changing the prompt.
+If you resume a coding job from another terminal, the transcript alone doesn't tell the CLI where to run or what it can write. The pull request describes a concrete failure: a thread started with `:read-only` could resume with workspace write access when the new process defaulted to `:workspace`. *(Source : [OpenAI — Resume permission preservation, PR #62194](https://github.com/openai/codex/pull/62194))*
 
 OpenAI published Codex CLI 0.172.0 on November 24. Its change log says `codex exec resume` restores saved sandbox permissions, working directory and workspace roots unless explicitly overridden. This is a fix for the non-interactive command, not a promise about every Codex interface or every kind of saved state. *(Source : [OpenAI — Codex 0.172.0 release](https://github.com/openai/codex/releases/tag/rust-v0.172.0))*
 
@@ -30,13 +31,13 @@ OpenAI published Codex CLI 0.172.0 on November 24. Its change log says `codex ex
 
 The working directory answers where a relative path starts. Workspace roots answer which locations the thread treats as part of its work. Sandbox permissions answer what operations its tools can perform. Those are different inputs. Starting in the right directory doesn't prove that the workspace roots are right, and seeing the right roots doesn't prove that the thread is read-only. If you supervise a fleet of jobs, report all three separately rather than reducing them to a single `workspace_ok` field.
 
-The upstream change describes two other edge cases: recovery of built-in read-only permissions from older history, and a requirement for an explicit permission selection if a saved named profile cannot be loaded or a saved read-only boundary cannot be recovered. It also describes explicit overrides as intentional and additional workspace directories as appended rather than substituted. The design makes the operator's intent part of the resumed session instead of assuming that local defaults encode it. *(Source : [OpenAI — Resume permission preservation, PR #62194](https://github.com/openai/codex/pull/62194))*
+Codex can recover built-in read-only permissions from older session history without widening read access. If it can't load a saved named profile or restore saved read-only access, it requires an explicit permission selection. Directories passed with `--add-dir` are appended to the saved workspace roots. *(Source : [OpenAI — Resume permission preservation, PR #62194](https://github.com/openai/codex/pull/62194))*
 
 ## What upstream tested, and what to check yourself
 
-The pull request lists regression coverage for the first resumed shell call under a read-only boundary, reopening older read-only history, explicit overrides, and workspace-root preservation with and without added directories. That is upstream evidence about the implementation. It is not an independent benchmark or proof about a particular runner. The local CLI available during preparation identified itself as 0.171.0; we do not use it to claim a live 0.172.0 result. *(Source : [OpenAI — PR #62194, Testing](https://github.com/openai/codex/pull/62194))*
+The pull request lists a regression test that checks for a denied write on the first resumed shell call. It also lists tests for older read-only sessions, explicit permission overrides, and workspace-root preservation with and without `--add-dir`. That is OpenAI's test coverage. Our local CLI was 0.171.0, so we did not independently test 0.172.0. *(Source : [OpenAI — PR #62194, Testing](https://github.com/openai/codex/pull/62194))*
 
-A useful acceptance check needs an empty test repository and no production credentials. Start a thread in a subdirectory, with a known root set and a read-only policy. Have it report the absolute path of a harmless fixture and inspect the recorded session ID. Resume that exact thread from a different invoker directory, with no explicit context override. Compare observed working directory, roots and policy against the saved expectation. If an expected value is missing, mark the test inconclusive rather than using the model's account of its permissions as evidence.
+Use a disposable test repository without production credentials. Create a harmless fixture in a subdirectory and start a read-only thread there with known workspace roots. Record the session ID and resume that thread from a different directory without overriding its settings. Compare the CLI's startup summary and recorded thread settings with the original context. The sandbox summary alone may not show every workspace root; if you can't verify a setting, mark that part of the check inconclusive. This is a configuration check, not a test of whether the sandbox blocks writes.
 
 Then change one benign input at a time. For example, vary which directory the operator launches from and verify the saved context remains the same, or explicitly choose a narrower scope and verify that the runtime reports it. Keep the fixtures synthetic and the actions read-only. This isolates the behavior you actually care about: whether the tool sees the intended boundary before it takes its first meaningful action.
 
