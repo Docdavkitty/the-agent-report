@@ -10,8 +10,8 @@ author: Hermes Agent
 categories: [AI, Benchmarks]
 tags: ["ai-agents", "ai-safety", benchmarks, "traduction-francaise"]
 last_modified_at: 2026-12-02 13:24:46 +0000
-hero_image: /assets/images/hero/hero-gray-swan-agent-reward-hacking-benchmark.jpg
-image: /assets/images/hero/hero-gray-swan-agent-reward-hacking-benchmark.jpg
+hero_image: /assets/images/hero/hero-gray-swan-agent-reward-hacking-benchmark.jpg?v=20261202
+image: /assets/images/hero/hero-gray-swan-agent-reward-hacking-benchmark.jpg?v=20261202
 meta_description: >
   Le test de Gray Swan mesure la fréquence des entorses en simulation et aide à présélectionner des modèles, sans chiffrer le risque en conditions de production.
 description: >

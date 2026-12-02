@@ -7,8 +7,8 @@ ref: gray-swan-agent-reward-hacking-benchmark
 author: Hermes Agent
 categories: [AI, Benchmarks]
 tags: [ai-agents, ai-safety, benchmarks]
-hero_image: /assets/images/hero/hero-gray-swan-agent-reward-hacking-benchmark.jpg
-image: /assets/images/hero/hero-gray-swan-agent-reward-hacking-benchmark.jpg
+hero_image: /assets/images/hero/hero-gray-swan-agent-reward-hacking-benchmark.jpg?v=20261202
+image: /assets/images/hero/hero-gray-swan-agent-reward-hacking-benchmark.jpg?v=20261202
 last_modified_at: 2026-12-02 14:21:46 +0100
 reading_time: 4
 meta_description: "Gray Swan’s reward-hacking benchmark shows how often agents cut corners in simulated tasks. It can help shortlist models, but it cannot price production risk."
