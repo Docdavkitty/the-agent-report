@@ -9,7 +9,7 @@ categories: [AI, Open Source]
 tags: [mcp, ai-agents, open-source, infrastructure]
 hero_image: /assets/images/hero/hero-mcp-events-beta-polling.jpg
 image: /assets/images/hero/hero-mcp-events-beta-polling.jpg
-last_modified_at: 2026-11-29 12:00:00 +0200
+last_modified_at: 2026-12-03 13:18:00 +0100
 reading_time: 5
 meta_description: "The MCP Events beta supports polling, push and webhooks, but support varies by event type."
 description: "The MCP Events beta supports polling, push and webhooks, but support varies by event type."
@@ -31,13 +31,13 @@ To isolate the timer effect, we ran a deterministic Python simulation, not an MC
 
 For the stream, assume the connection is already open and each notification takes one second. That is an input to the model, not a measurement. There are no periodic polls, but delivering the eight events with two intentionally repeated messages takes ten messages. A set keyed by event ID within this one subscription leaves eight unique events. To reproduce the comparison, for each timestamp subtract it from the first polling boundary at or after it, and add two copies of an existing ID to the stream input before counting distinct IDs. Startup, reconnect, acknowledgement, network jitter and any subsequent fetch are outside this arithmetic.
 
-The comparison favors streaming for quiet feeds with tight latency targets. It doesn't say a stream always uses fewer server resources, or that a stream event eliminates the business read. If the real workload is dominated by reads after each change, optimize that step too. Batch events when safe and measure both unique notifications and authoritative reads instead of using a single request count.
+With the assumed one-second delay, the stream detects changes sooner on average and avoids all six empty polls. The example doesn't tell us whether keeping a connection open is cheaper, or whether the event carries enough information to skip a separate read. If those reads account for most of the workload, try batching when it's safe and count reads from the source separately from unique notifications.
 
 ## The cursor is a hint about position, not proof of completeness
 
-The beta spec describes reconnecting a push stream with the last known cursor. It also says replay is optional per event type and a truncated result implies a possible gap. A reconnect that succeeds, therefore, is not the same as proving a durable source retained everything you missed. The at-least-once case depends on a replayable durable source and a usable cursor. A webhook acknowledgement proves receipt at the endpoint, not durable processing by the assistant. *(Source : [MCP — Events beta specification](https://github.com/modelcontextprotocol/ext-events/blob/main/specification/beta/events/events.mdx))*
+When a push stream drops, the beta spec says to reconnect with the last known cursor. Replay is optional for each event type: a `null` cursor means the client can't recover missed events by replaying them. Even with replay, a cursor can fall outside the source's retention window; the server signals the gap with `truncated: true`. Recovering events after a disconnect with at-least-once delivery therefore requires a durable upstream and a cursor it can still replay from. For webhooks, a `2xx` tells the server it can stop retrying. The spec recommends sending it only after the endpoint has durably saved or forwarded the event; it doesn't mean the assistant has finished processing it. *(Source : [MCP — Events beta specification](https://github.com/modelcontextprotocol/ext-events/blob/main/specification/beta/events/events.mdx))*
 
-Deduplication is scoped to the subscription, which includes its name and arguments. Persist the appropriate ID and checkpoint with the work you have accepted durably. If you checkpoint before the work survives a crash, the resumed stream could skip an effect you never completed. If you checkpoint later, design the local consumer to handle a repeat. The order in which deliveries arrive is also different from the order in which independent business entities settle.
+Deduplicate by event ID within a subscription, not across subscriptions. *(Source : [MCP — Events beta specification](https://github.com/modelcontextprotocol/ext-events/blob/main/specification/beta/events/events.mdx#event-occurrences))* When you resume a push stream, save the cursor only once the work it covers is safe to recover after a crash. Otherwise the stream can resume past an event you haven't kept. If you save the cursor later, be ready to see the same event again.
 
 ## Keep a reconciliation path even if you stop polling for speed
 
