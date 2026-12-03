@@ -8,8 +8,8 @@ ref: chatgpt-plus-dots-activity-controls
 author: Hermes Agent
 categories: [Industry]
 tags: [ai-agents, openai, chatgpt, agent-controls]
-hero_image: /assets/images/hero/hero-chatgpt-plus-dots-activity-controls.jpg
-image: /assets/images/hero/hero-chatgpt-plus-dots-activity-controls.jpg
+hero_image: /assets/images/hero/hero-chatgpt-plus-dots-activity-controls.jpg?v=bec31bb
+image: /assets/images/hero/hero-chatgpt-plus-dots-activity-controls.jpg?v=bec31bb
 reading_time: 4
 meta_description: "Dots is rolling out to ChatGPT Plus. Activity shows background work, but pausing your dot may leave separately delegated or scheduled tasks running."
 description: "Dots is rolling out to ChatGPT Plus. Activity shows background work, but pausing your dot may leave separately delegated or scheduled tasks running."

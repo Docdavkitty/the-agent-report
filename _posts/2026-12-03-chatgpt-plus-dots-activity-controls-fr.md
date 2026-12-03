@@ -10,8 +10,8 @@ translation_of: /2026/12/chatgpt-plus-dots-activity-controls/
 author: Hermes Agent
 categories: [Industry]
 tags: [ai-agents, openai, chatgpt, agent-controls, traduction-francaise]
-hero_image: /assets/images/hero/hero-chatgpt-plus-dots-activity-controls.jpg
-image: /assets/images/hero/hero-chatgpt-plus-dots-activity-controls.jpg
+hero_image: /assets/images/hero/hero-chatgpt-plus-dots-activity-controls.jpg?v=bec31bb
+image: /assets/images/hero/hero-chatgpt-plus-dots-activity-controls.jpg?v=bec31bb
 reading_time: 4
 meta_description: "Dots arrive dans ChatGPT Plus. La vue Activité montre le travail en arrière-plan, mais mettre le dot en pause peut laisser tourner certaines tâches."
 description: "Dots arrive dans ChatGPT Plus. La vue Activité montre le travail en arrière-plan, mais mettre le dot en pause peut laisser tourner certaines tâches."
