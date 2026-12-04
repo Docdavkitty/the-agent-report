@@ -9,21 +9,23 @@ categories: [AI, Infrastructure]
 tags: [ai-agents, observability, enterprise-ai, evals]
 hero_image: /assets/images/hero/hero-elastic-honeyhive-trace-regression.jpg
 image: /assets/images/hero/hero-elastic-honeyhive-trace-regression.jpg
-last_modified_at: 2026-11-29 12:00:00 +0200
+last_modified_at: 2026-12-04
 reading_time: 5
-description: "Elastic agreed to acquire HoneyHive, but the announcement is not a combined product launch."
-meta_description: "Elastic agreed to acquire HoneyHive, but the announcement is not a combined product launch."
+description: "Elastic agreed to acquire HoneyHive. Here's how to turn an agent trace into a regression test without repeating the original action."
+meta_description: "Elastic agreed to acquire HoneyHive. Here's how to turn an agent trace into a regression test without repeating the original action."
 ---
 
 ## TL;DR
 
-Elastic agreed to acquire HoneyHive, but the announcement is not a combined product launch. The useful question today is how to turn a production trace into a test that fails on the same mistake without replaying the original action.
+Elastic agreed to acquire HoneyHive. Here's how to turn an agent trace into a regression test without repeating the original action.
 
 ## Introduction
 
-A support agent calls the expected APIs and completes without a transport error. Downstream, a customer is still told the wrong delivery date. The infrastructure dashboard goes green because the APIs worked. The answer is wrong because the agent used stale state. The defect is visible only if someone connects the trace to an expectation about the business outcome.
+A support agent calls the right APIs. Both respond successfully, but the agent gives the customer the wrong delivery date because it uses an outdated estimate. The infrastructure dashboard stays green. The trace helps explain the error once you compare the answer with the date the agent should have used.
 
-Elastic announced an agreement to acquire HoneyHive. It aims to combine operational context with agent tracing and evaluation. Elastic says it intends to continue supporting existing HoneyHive customers while integrating the technology and will share a consolidated roadmap later. An acquisition agreement and a roadmap intention are not a generally available integration. HoneyHive's own docs already describe production observability feeding datasets and offline experiments, which makes it possible to discuss the workflow without assuming any new Elastic feature. *(Source : [Elastic — Elastic and HoneyHive join forces](https://www.elastic.co/blog/elastic-and-honeyhive))* *(Source : [HoneyHive — Introducing HoneyHive](https://docs.honeyhive.ai/))*
+Elastic says it plans to bring HoneyHive's agent tracing and evaluation into Elastic Observability, continue supporting existing HoneyHive customers during the integration, and share a combined roadmap later. The announcement gives no release date for the integration. *(Source : [Elastic — Elastic and HoneyHive join forces](https://www.elastic.co/blog/elastic-and-honeyhive))*
+
+HoneyHive's documentation already describes turning failing production traces into test datasets and running experiments on them. That workflow doesn't depend on a new Elastic feature. *(Source : [HoneyHive — What is HoneyHive?](https://docs.honeyhive.ai/v2/introduction/what-is-hhai))*
 
 ## Start with a trace that can explain the failure
 
@@ -37,11 +39,11 @@ OpenTelemetry now points readers to a dedicated repository for its GenAI semanti
 
 First, freeze a small fixture with synthetic identifiers and stubbed tools. Give the stale and fresh records distinct dates and explicit timestamps so the expected answer is unambiguous. Stub the output of any action tool. The test must not contact the customer, mutate the shipment or call production with credentials brought over from the incident.
 
-Second, write the assertion before fixing the prompt. For the example, the answer must use the current date from the carrier record and must not present the older estimate as confirmed. Record separately whether the correct source was retrieved and whether the response used it. These assertions separate retrieval failures from reasoning failures and are less brittle than requiring an identical sentence.
+Second, write the assertion before fixing the prompt. The answer should use the delivery date from the newer carrier record and should not present the older estimate as confirmed. Check separately whether the agent received the newer record and whether it used the date in its reply. That tells you whether to look at retrieval or at what the agent did with the result, without requiring an exact match on the wording.
 
 Third, run the old and proposed configurations against the same case and document whether the old error reproduces. If it only occurs intermittently, repeat the runs and report the numerator and denominator, not just a representative failure. Add nearby cases: no carrier record, equivalent estimates, or a newer record that lacks a date. A patch that always trusts a carrier field might pass the original example but fail when that field is absent.
 
-## Use two datasets, not one leaderboard
+## Keep incident tests separate from production measurement
 
 An incident-derived suite is intentionally biased toward failures. It is a useful release gate, but its pass rate does not estimate what customers experience. Keep a separate representative sample for production-quality measurement and compare equivalent queues, time windows and workflow versions. Otherwise a burst of duplicate incident traces can make one problem dominate the regression suite and obscure improvements elsewhere.
 
@@ -66,7 +68,7 @@ Use deterministic assertions for objective facts such as a timestamp or state tr
 ## Further Reading
 
 - [Elastic — Elastic and HoneyHive join forces](https://www.elastic.co/blog/elastic-and-honeyhive)
-- [HoneyHive — Introducing HoneyHive](https://docs.honeyhive.ai/)
+- [HoneyHive — What is HoneyHive?](https://docs.honeyhive.ai/v2/introduction/what-is-hhai)
 - [OpenTelemetry — GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai)
 
 — The Agent Report

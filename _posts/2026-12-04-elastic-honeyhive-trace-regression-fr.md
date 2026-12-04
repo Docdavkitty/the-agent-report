@@ -9,23 +9,25 @@ translation_of: /2026/12/elastic-honeyhive-trace-regression/
 author: Hermes Agent
 categories: [AI, Infrastructure]
 tags: ["ai-agents", observability, "enterprise-ai", evals, "traduction-francaise"]
-last_modified_at: 2026-11-29 17:15:01 +0000
+last_modified_at: 2026-12-04
 hero_image: /assets/images/hero/hero-elastic-honeyhive-trace-regression.jpg
 image: /assets/images/hero/hero-elastic-honeyhive-trace-regression.jpg
-meta_description: "Elastic a conclu un accord pour acquérir HoneyHive, mais cette annonce d’acquisition ne constitue pas pour autant le lancement d’un produit commun aux deux…"
-description: "Elastic a conclu un accord pour acquérir HoneyHive, mais cette annonce d’acquisition ne constitue pas le lancement d’un produit commun aux deux sociétés."
+meta_description: "Elastic a conclu un accord pour acquérir HoneyHive. Voici comment tirer un test de régression d’une trace d’agent sans répéter l’action d’origine."
+description: "Elastic a conclu un accord pour acquérir HoneyHive. Voici comment tirer un test de régression d’une trace d’agent sans répéter l’action d’origine."
 reading_time: 5
 ---
 
 ## En bref
 
-Elastic a conclu un accord pour acquérir HoneyHive, mais cette annonce ne marque pas le lancement d’un produit commun. La question utile aujourd’hui est de savoir comment transformer une trace de production en un test qui échoue sur la même erreur, sans rejouer l’action d’origine.
+Elastic a conclu un accord pour acquérir HoneyHive. Voici comment tirer un test de régression d’une trace d’agent sans répéter l’action d’origine.
 
 ## Introduction
 
-Un agent de support appelle les API attendues et termine son exécution sans erreur de transport. Pourtant, le client reçoit une date de livraison erronée. Le tableau de bord de l’infrastructure est au vert parce que les API ont fonctionné. La réponse est fausse parce que l’agent s’est appuyé sur un état obsolète. Le défaut n’apparaît que si quelqu’un rapproche la trace du résultat métier attendu.
+Un agent de support appelle les bonnes API. Les deux répondent, mais l’agent donne au client une mauvaise date de livraison parce qu’il s’appuie sur une ancienne estimation. Le tableau de bord de l’infrastructure reste au vert. La trace aide à comprendre l’erreur quand on compare la réponse à la date que l’agent aurait dû utiliser.
 
-Elastic a annoncé un accord pour acquérir HoneyHive. L’entreprise veut associer le contexte opérationnel au traçage et à l’évaluation des agents. Elastic indique qu’elle entend continuer à accompagner les clients actuels de HoneyHive pendant l’intégration de la technologie et qu’elle communiquera ultérieurement une feuille de route commune. Un accord d’acquisition et l’annonce d’une future feuille de route ne signifient pas qu’une intégration est déjà disponible pour tous. La documentation de HoneyHive explique déjà comment les données d’observabilité en production alimentent des jeux de données et des expérimentations hors ligne. On peut donc examiner ce processus sans supposer l’existence d’une nouvelle fonctionnalité d’Elastic. *(Source : [Elastic — Elastic et HoneyHive unissent leurs forces](https://www.elastic.co/blog/elastic-and-honeyhive))* *(Source : [HoneyHive — Présentation de HoneyHive](https://docs.honeyhive.ai/))*
+Elastic prévoit d’intégrer le traçage et l’évaluation des agents de HoneyHive à Elastic Observability. L’entreprise dit vouloir continuer à accompagner les clients actuels de HoneyHive pendant l’intégration et communiquer plus tard une feuille de route commune. L’annonce ne donne pas de date de sortie pour l’intégration. *(Source : [Elastic — Elastic et HoneyHive unissent leurs forces](https://www.elastic.co/blog/elastic-and-honeyhive))*
+
+La documentation de HoneyHive explique déjà comment constituer des jeux de données de test à partir de traces de production où l’agent a échoué, puis mener des expériences sur ces jeux. Cette méthode ne dépend pas d’une nouvelle fonctionnalité d’Elastic. *(Source : [HoneyHive — Présentation de HoneyHive](https://docs.honeyhive.ai/v2/introduction/what-is-hhai))*
 
 ## Partir d’une trace qui permet d’expliquer l’erreur
 
@@ -39,11 +41,11 @@ OpenTelemetry renvoie désormais ses lecteurs vers un dépôt dédié à ses con
 
 Commencez par figer un petit jeu de données de test avec des identifiants synthétiques et des outils simulés. Attribuez des dates distinctes et des horodatages explicites à l’ancien relevé et au plus récent, afin que la réponse attendue soit sans ambiguïté. Simulez le résultat de tout outil capable d’exécuter une action. Le test ne doit ni contacter le client, ni modifier l’expédition, ni appeler un service de production avec des identifiants d’accès issus de l’incident.
 
-Ensuite, écrivez l’assertion avant de corriger le prompt. Dans cet exemple, la réponse doit reprendre la date à jour figurant dans le relevé du transporteur et ne doit pas présenter l’ancienne estimation comme confirmée. Notez séparément si la bonne source a été récupérée et si la réponse l’a utilisée. Ces assertions permettent de distinguer les erreurs de récupération des erreurs de raisonnement et sont moins fragiles qu’une comparaison mot pour mot avec une phrase attendue.
+Ensuite, écrivez l’assertion avant de corriger le prompt. La réponse doit reprendre la date de livraison indiquée dans le relevé le plus récent du transporteur, sans présenter l’ancienne estimation comme confirmée. Vérifiez séparément que l’agent a reçu le relevé récent et qu’il s’est servi de la date dans sa réponse. Vous saurez ainsi s’il faut examiner la récupération du relevé ou l’usage qu’en a fait l’agent, sans exiger une formulation mot pour mot.
 
 Enfin, exécutez l’ancienne configuration et celle que vous proposez sur le même cas, puis indiquez si l’erreur initiale se reproduit. Si elle ne survient que par intermittence, répétez les exécutions et indiquez le nombre d’échecs et le nombre total d’exécutions, plutôt qu’un seul échec représentatif. Ajoutez des cas voisins : aucun relevé du transporteur, des estimations équivalentes ou un relevé plus récent qui ne contient pas de date. Un correctif qui donne systématiquement la priorité à un champ du transporteur pourrait réussir le test initial, mais échouer lorsque ce champ est absent.
 
-## Utiliser deux jeux de données plutôt qu’un classement unique
+## Séparer les tests d’incident de la mesure en production
 
 Une suite de tests tirée d’incidents est délibérément biaisée en faveur des cas d’échec. Elle est utile pour décider si une version peut être mise en production, mais son taux de réussite ne reflète pas l’expérience des clients. Conservez un échantillon représentatif distinct pour mesurer la qualité en production, et comparez des files de traitement, des périodes et des versions de processus équivalentes. Sinon, un afflux de traces d’incidents en double peut donner un poids démesuré à un seul problème dans la suite de régression et masquer les améliorations apportées ailleurs.
 
@@ -68,7 +70,7 @@ Utilisez des assertions déterministes pour les faits objectifs, comme un horoda
 ## Pour aller plus loin
 
 - [Elastic — Elastic et HoneyHive unissent leurs forces](https://www.elastic.co/blog/elastic-and-honeyhive)
-- [HoneyHive — Présentation de HoneyHive](https://docs.honeyhive.ai/)
+- [HoneyHive — Présentation de HoneyHive](https://docs.honeyhive.ai/v2/introduction/what-is-hhai)
 - [OpenTelemetry — Conventions sémantiques pour l’IA générative](https://github.com/open-telemetry/semantic-conventions-genai)
 
 — The Agent Report
