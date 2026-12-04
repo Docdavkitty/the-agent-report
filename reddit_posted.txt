@@ -116,3 +116,5 @@
 2026-12-02 | r/OpenAI | 2026/12/gray-swan-agent-reward-hacking-benchmark | propose |
 2026-12-03 | r/AI_Agents | 2026/12/chatgpt-plus-dots-activity-controls | propose |
 2026-12-03 | r/learnmachinelearning | 2026/12/chatgpt-plus-dots-activity-controls | propose |
+2026-12-04 | r/OpenAI | 2026/12/cognition-78b-devin-growth-metrics | propose |
+2026-12-04 | r/LocalLLaMA | 2026/12/cognition-78b-devin-growth-metrics | propose |
