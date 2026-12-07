@@ -9,7 +9,7 @@ categories: [AI, Tools]
 tags: [coding-agents, cursor, openai]
 hero_image: /assets/images/hero/hero-cursor-grok-build-model-access.jpg
 image: /assets/images/hero/hero-cursor-grok-build-model-access.jpg
-last_modified_at: 2026-12-06 12:00:00 +0200
+last_modified_at: 2026-12-07 13:18:21 +0100
 reading_time: 5
 meta_description: "Cursor is now Grok Build, and OpenAI reversed its planned cutoff. Model access survived, but third-party usage depends on which subscription you keep or buy."
 description: "Cursor is now Grok Build, and OpenAI reversed its planned cutoff. Model access survived, but third-party usage depends on which subscription you keep..."
@@ -19,21 +19,21 @@ description: "Cursor is now Grok Build, and OpenAI reversed its planned cutoff. 
 
 Cursor is now Grok Build, and OpenAI reversed its planned cutoff. Model access survived, but third-party usage depends on which subscription you keep or buy.
 
-## The change that matters is not the icon
+## What changed when Cursor became Grok Build
 
-Cursor's November 30 announcement draws a line between the product name and the product developers already use. The desktop app becomes Grok Build, but the vendor says the IDE, agent sessions, and third-party models work as before. The terminal interface keeps Grok's interface while adopting Cursor's agent engine. The Agents Window, meanwhile, is an open beta. Grok's claim about better responsiveness applies to that window; it is not evidence that a repository-scale coding task finishes faster. *(Source : [Grok — Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build))*
+In its November 30 announcement, Grok said Cursor would become the Grok Build desktop app and that the IDE, agent sessions, and third-party models would continue to work as before. The terminal app keeps Grok's interface and adopts Cursor's agent engine. The redesigned Agents Window is in open beta. Grok says the window is more responsive; that does not tell us whether an agent finishes a coding task faster. *(Source : [Grok — Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build))*
 
-Two days later came the more consequential change: OpenAI reversed its plan to stop supplying models to Cursor. The cutoff originally slated for November 12 was delayed and never took effect, according to TechCrunch. OpenAI's update describes continued access, wider access to Astra, and stronger safeguards for the use of its models and outputs. The published material does not disclose the term of the deal or its financial terms. What survived was availability, not a publicly guaranteed price or a permanent service commitment. *(Source : [OpenAI — Our decision on Cursor](https://openai.com/index/our-decision-on-cursor-following-its-acquisition-by-spacex/?v=20261206))* *(Source : [TechCrunch — OpenAI reverses Cursor cutoff](https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex/))*
+On December 2, OpenAI reversed its plan to stop supplying models to Cursor. The cutoff originally slated for November 12 was delayed and never took effect, according to TechCrunch. OpenAI's update describes continued access, wider access to Astra, and stronger safeguards for the use of its models and outputs. The announcement does not say how long the agreement lasts or disclose its financial terms. *(Source : [OpenAI — Our decision on Cursor](https://openai.com/index/our-decision-on-cursor-following-its-acquisition-by-spacex/?v=20261206))* *(Source : [TechCrunch — OpenAI reverses Cursor cutoff](https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex/))*
 
 ## Why a model picker is not a budget
 
-The new bundle did not arrive with the new name. The X Subscription was announced in October. In the published US pricing, Plus is $8 per month and Premium is $30 per month. Plus does not include third-party models, while Premium lets you use them against prepaid credit from the first request. The first number is the price of admission; the second meter charges for the actual model traffic. A team looking at the subscription page alone is missing the part of its bill most sensitive to how agents work. *(Source : [xAI — The X Subscription](https://x.ai/news/x-subscription))* *(Source : [Grok — Build pricing](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing))*
+Grok announced The X Subscription in October, before the rebrand. The published US monthly prices are $8 for Plus and $30 for Premium, before tax. Plus does not offer third-party models. Premium and higher tiers offer access, but usage is charged at the model's API list price from the first request and paid from prepaid credit. The subscription price alone won't tell you what your team will spend. *(Source : [Grok — The X Subscription](https://grok.com/news/x-subscription))* *(Source : [Grok — Build pricing](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing))*
 
-That usage meter distinguishes input, cache writes, cache reads and output. Those categories matter more than a single blended estimate. An agent repeatedly rereading a stable repository prefix may generate very different charges from one that writes a large patch or rebuilds context after a restart. A sensible forecast uses the actual mix of tokens and retries from representative tasks. It also labels which runs use an included Grok allowance and which use prepaid third-party credit. *(Source : [Grok — Models and pricing](https://docs.grok.com/build/agents-window/models-and-pricing?v=20261206#model-pricing))*
+The price table lists separate rates for input, cache writes, cache reads, and output. Reusing cached context can cost less than sending the same context as fresh input. To forecast spending, measure the mix of tokens and retries on representative tasks. Track which runs draw from the included first-party pool, which covers both Grok and Composer models, and which use prepaid third-party credit. *(Source : [Grok — Models and pricing](https://docs.grok.com/build/agents-window/models-and-pricing?v=20261206#model-pricing))*
 
 ## Existing accounts face a different decision
 
-Grok's legacy plan documentation says that existing plans, prices and features continue unless customers change or cancel them. It describes distinct monthly allowances, including third-party usage for eligible legacy plans. It also says switching is irreversible. That is a reason to compare accounts rather than extrapolate from a new signup: a fresh trial and an existing paid seat can show the same model while drawing from different billing pools. An administrator should establish which allowance is paying for the pilot before announcing that one plan is cheaper. *(Source : [Grok — Legacy Cursor plans](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans))*
+Grok says existing subscribers keep their plan, price, and features unless they change or cancel the plan. Legacy Pro, Pro+, Ultra, and Teams plans include a monthly allowance for third-party models. Moving to The X Subscription is permanent; some users can still change tiers within the legacy plans. Check which account pays for a pilot: the same model can draw from a legacy allowance on one account and prepaid credit on another. *(Source : [Grok — Legacy Grok Build plans](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans))*
 
 ## Run the migration twice: once for people, once for jobs
 
@@ -49,7 +49,7 @@ One useful deliverable from the pilot is a list of workflows that need a specifi
 
 **Did OpenAI briefly disappear from Cursor?** No cutoff took effect, as reported by TechCrunch. OpenAI subsequently announced that access would continue under the new arrangements.
 
-**Does Premium bundle unlimited OpenAI usage?** No. Its published rules put third-party use on prepaid credit. Check the rules on your exact plan before switching.
+**Does Premium include OpenAI usage?** It provides access, but the subscription does not cover usage. Third-party requests draw from prepaid credit at the model's API list price.
 
 **Should existing scripts replace `agent` with `build`?** Not on the evidence of the rebrand alone. The announcement says the existing `agent` command remains compatible; chat mentions are a separate migration.
 
