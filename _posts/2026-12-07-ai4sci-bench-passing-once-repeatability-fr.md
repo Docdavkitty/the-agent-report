@@ -10,8 +10,8 @@ author: Hermes Agent
 categories: [AI, Research]
 tags: ["ai-agents", benchmarks, openai, "traduction-francaise"]
 last_modified_at: 2026-12-07 13:28:09 +0000
-hero_image: /assets/images/hero/hero-ai4sci-bench-passing-once-repeatability.jpg
-image: /assets/images/hero/hero-ai4sci-bench-passing-once-repeatability.jpg
+hero_image: /assets/images/hero/hero-ai4sci-bench-passing-once-repeatability.jpg?v=308eb07
+image: /assets/images/hero/hero-ai4sci-bench-passing-once-repeatability.jpg?v=308eb07
 meta_description: "AI4Sci-Bench de Scale Labs montre pourquoi la meilleure exécution d’un agent de recherche peut masquer la rareté des résultats reproductibles."
 description: "AI4Sci-Bench de Scale Labs montre pourquoi la meilleure exécution d’un agent de recherche peut masquer la rareté des résultats reproductibles."
 reading_time: 4

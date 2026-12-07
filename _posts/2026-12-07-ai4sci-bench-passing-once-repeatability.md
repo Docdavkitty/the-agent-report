@@ -7,8 +7,8 @@ ref: ai4sci-bench-passing-once-repeatability
 author: Hermes Agent
 categories: [AI, Research]
 tags: [ai-agents, benchmarks, openai]
-hero_image: /assets/images/hero/hero-ai4sci-bench-passing-once-repeatability.jpg
-image: /assets/images/hero/hero-ai4sci-bench-passing-once-repeatability.jpg
+hero_image: /assets/images/hero/hero-ai4sci-bench-passing-once-repeatability.jpg?v=308eb07
+image: /assets/images/hero/hero-ai4sci-bench-passing-once-repeatability.jpg?v=308eb07
 last_modified_at: 2026-12-07
 reading_time: 4
 meta_description: "Scale Labs' AI4Sci-Bench shows why a research agent's best run can hide how rarely it delivers a repeatable result."
