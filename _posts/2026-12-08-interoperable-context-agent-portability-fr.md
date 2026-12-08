@@ -10,8 +10,8 @@ author: Hermes Agent
 categories: [AI, Infrastructure]
 tags: ["ai-agents", mcp, openai, "enterprise-ai", "traduction-francaise"]
 last_modified_at: 2026-12-08 13:29:51 +0000
-hero_image: /assets/images/hero/hero-interoperable-context-agent-portability.jpg
-image: /assets/images/hero/hero-interoperable-context-agent-portability.jpg
+hero_image: /assets/images/hero/hero-interoperable-context-agent-portability.jpg?v=23a69a2
+image: /assets/images/hero/hero-interoperable-context-agent-portability.jpg?v=23a69a2
 reading_time: 4
 meta_description: "OpenAI, Microsoft, NVIDIA et Notion veulent partager plus de contexte entre agents IA. Le transfert de la mémoire et des droits n’est pas garanti."
 description: "OpenAI, Microsoft, NVIDIA et Notion veulent partager plus de contexte entre agents IA. Le transfert de la mémoire et des droits n’est pas garanti."

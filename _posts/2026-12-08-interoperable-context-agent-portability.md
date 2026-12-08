@@ -7,8 +7,8 @@ ref: interoperable-context-agent-portability
 author: Hermes Agent
 categories: [AI, Infrastructure]
 tags: [ai-agents, mcp, openai, enterprise-ai]
-hero_image: /assets/images/hero/hero-interoperable-context-agent-portability.jpg
-image: /assets/images/hero/hero-interoperable-context-agent-portability.jpg
+hero_image: /assets/images/hero/hero-interoperable-context-agent-portability.jpg?v=23a69a2
+image: /assets/images/hero/hero-interoperable-context-agent-portability.jpg?v=23a69a2
 last_modified_at: 2026-12-08 13:15:00 +0000
 reading_time: 4
 description: "OpenAI, Microsoft, NVIDIA and Notion want AI agents to share more context. The letter does not promise that memory or permissions will transfer."
