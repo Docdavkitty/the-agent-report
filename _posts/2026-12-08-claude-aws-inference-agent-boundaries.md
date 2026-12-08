@@ -9,7 +9,7 @@ categories: [AI, Infrastructure]
 tags: [anthropic, aws, agent-infrastructure]
 hero_image: /assets/images/hero/hero-claude-aws-inference-agent-boundaries.jpg
 image: /assets/images/hero/hero-claude-aws-inference-agent-boundaries.jpg
-last_modified_at: 2026-12-06 12:00:00 +0200
+last_modified_at: 2026-12-08 13:15:00 +0100
 reading_time: 5
 description: "AWS can run Claude inference in your data center. Its separate Bedrock agent preview manages the loop and session state."
 meta_description: "AWS can run Claude inference in your data center. Its separate Bedrock agent preview manages the loop and session state."
@@ -21,19 +21,19 @@ AWS can run Claude inference in your data center. Its separate Bedrock agent pre
 
 ## Draw three boxes, not one
 
-At the beginning of December, AWS announced Claude Managed Agents for Amazon Bedrock in public preview and Claude model inference through AWS AI Factories. These announcements answer different questions. One is about who runs the agent loop. The other is about where model inference takes place. For a deployment decision, draw three boxes: model inference, persistent session state, and tool execution. Label each with its operator, location and data. A diagram that simply says “Claude on AWS” cannot answer the questions your infrastructure and compliance teams will ask. *(Source : [Anthropic — New ways to build with Claude on AWS](https://claude.com/blog/new-ways-to-build-with-claude-on-aws))*
+In early December, Anthropic announced two ways to run Claude on AWS: a public preview of Claude Managed Agents for Amazon Bedrock and on-site model inference through AWS AI Factories. Before choosing a deployment, draw three boxes: model inference, persistent session state, and tool execution. For each one, write down who operates it, where it runs, and what data it handles. *(Source : [Anthropic — New ways to build with Claude on AWS](https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws))*
 
 ## AI Factories move inference, not every dependency
 
-AWS says AI Factories serve models through Bedrock on dedicated infrastructure installed at the customer's site and operated by AWS. Prompts and model responses stay on site by default, with explicit options to connect to regional services. Treat that as a statement about the inference data path, not proof that the deployment is air-gapped or that every integration and operational signal remains local. This is a commercial deployment in approved geographies, not an ordinary regional endpoint you can assume is available to every account today. *(Source : [AWS — Frontier models in customer data centers](https://aws.amazon.com/about-aws/whats-new/2026/12/ai-factories-frontiermodels-on-premises/))* *(Source : [AWS — AI Factories FAQs](https://aws.amazon.com/about-aws/global-infrastructure/ai-factories/faqs/))*
+AWS says AI Factories serve models through Bedrock on dedicated infrastructure that AWS installs and operates at the customer's site. Anthropic says prompts and model responses stay on site by default. That covers the inference data path; it says nothing about whether your integrations or operational logs stay local. Availability is limited to approved geographies, and AWS asks customers to scope the deployment with their account team. *(Source : [AWS — AI Factories FAQs](https://aws.amazon.com/about-aws/global-infrastructure/ai-factories/faqs/))* *(Source : [Anthropic — New ways to build with Claude on AWS](https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws))* *(Source : [Anthropic — Run Claude on premises via AWS AI Factories](https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories))*
 
-Nothing in the two announcements establishes that the Bedrock Managed Agents loop runs inside an AI Factory. If an organisation needs the loop, session store and tools to reside on premises, it should evaluate each separately. Running your own loop against local inference is a different architecture from subscribing to a managed runtime. It buys control over state and execution at the cost of operating those components yourself.
+Neither announcement says the Bedrock Managed Agents loop runs inside an AI Factory. If your organization needs the loop, session store, and tools to stay on premises, check each separately. Running your own loop against local inference gives you control over state and execution, but you have to operate both yourself.
 
 ## Bedrock Managed Agents separate the loop from tool execution
 
-AWS's architecture guide says the service runs the loop and calls the model. Bedrock stores session events, conversation history and memory until deleted. Built-in tool execution can use an AgentCore Runtime container in the customer's AWS account or a self-hosted executor. The executor sends results back to Bedrock. Where a command runs and where its output goes are therefore separate questions. For example, executing a document parser on a machine you control does not by itself keep parsed text there: the outcome depends on what that executor returns. *(Source : [AWS — Claude Managed Agents architecture](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html))*
+AWS runs the loop and calls the model. Bedrock keeps session transcripts and events until you delete the session. AWS also advises deleting memory stores when you no longer need them. Built-in tools can run in an AgentCore Runtime container in your AWS account or in a self-hosted environment. Either way, tool results go back to Bedrock. AWS says the data sent to Bedrock can include the contents of files a tool reads. Running the tool on your own machine doesn't keep those contents local. *(Source : [AWS — Claude Managed Agents architecture](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html))* *(Source : [AWS — Managed Agents security](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-security.html))*
 
-Region selection is similarly easy to misread. The preview operates in a set of AWS regions, and the model inference profile determines where inference can be routed. Verify both the API endpoint and the allowed destinations of the exact profile, not just the region shown in your console. Anthropic also explicitly excludes Managed Agents sessions from its EFS controls today. Do not copy a retention claim for eligible model calls into a design document for persistent agent sessions. *(Source : [AWS — Managed Agents security](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-security.html))* *(Source : [Anthropic — New ways to build with Claude on AWS](https://claude.com/blog/new-ways-to-build-with-claude-on-aws))*
+The API endpoint's region doesn't tell you where inference runs. Check which regions the exact model inference profile can route to. Anthropic also says its Enterprise Frontier Safeguards (EFS) don't currently cover Managed Agents sessions. AWS treats the model call and the session transcript separately: the transcript can retain a copy of prompts and responses regardless of the retention rules for the model call. *(Source : [AWS — Managed Agents security](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-security.html))* *(Source : [Anthropic — New ways to build with Claude on AWS](https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws))*
 
 ## The migration question is who owns the missing pieces
 
@@ -45,7 +45,7 @@ The same map helps during incidents. If a session is slow, can your team disting
 
 ## FAQ
 
-**Does AI Factories bring Bedrock Managed Agents on premises?** The sources establish on-site model inference. They do not establish deployment of the managed loop inside the factory.
+**Can Bedrock Managed Agents run on premises through AWS AI Factories?** The announcements confirm on-site model inference but don't say that AWS runs the managed loop there.
 
 **Can an executor run on infrastructure I control?** Yes, the Bedrock documentation describes a self-hosted option. It does not eliminate the return path for tool results.
 
