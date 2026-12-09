@@ -9,19 +9,19 @@ categories: [AI, Models]
 tags: [google, gemini, voice-agents]
 hero_image: /assets/images/hero/hero-gemini-4-live-first-audio-task-latency.jpg
 image: /assets/images/hero/hero-gemini-4-live-first-audio-task-latency.jpg
-last_modified_at: 2026-12-06 12:00:00 +0200
+last_modified_at: 2026-12-09 12:16:00 +0000
 reading_time: 5
-description: "Gemini 4 Live starts speaking faster in Google's benchmark. A voice agent still needs separate clocks for playback, useful information and confirmed..."
-meta_description: "Gemini 4 Live starts speaking faster in Google's benchmark. A voice agent still needs separate clocks for playback, useful information and confirmed work."
+description: "Gemini 4 Live starts speaking sooner in the benchmark. That doesn't show whether a voice agent answers the question or completes the task any sooner."
+meta_description: "Gemini 4 Live starts speaking sooner in the benchmark. That doesn't show whether a voice agent answers the question or completes the task any sooner."
 ---
 
 ## TL;DR
 
-Gemini 4 Live starts speaking faster in Google's benchmark. A voice agent still needs separate clocks for playback, useful information and confirmed work.
+Gemini 4 Live starts speaking sooner in the benchmark. That doesn't show whether a voice agent answers the question or completes the task any sooner.
 
 ## Which clock got faster?
 
-Google reports 0.39 seconds of initial audio latency for Gemini 4 Live at its high reasoning level on Big Bench Audio, compared with 1.18 seconds for Gemini 3.8 Live. That's useful: an awkward pause after a question can make a properly functioning system sound broken. But audio that fills the gap is not necessarily the answer. Artificial Analysis notes that many responses in this benchmark open with a phrase like “Let me…” before getting to the substance. An improvement to the first sound users hear and an improvement to the time they wait for useful information can both be real, but one does not establish the other. *(Source : [Google — Gemini 4 Live and Gemini 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/))* *(Source : [Artificial Analysis — Initial latency observations](https://x.com/ArtificialAnlys/status/2128178012193792211))*
+On Big Bench Audio, Artificial Analysis measured an average of 0.39 seconds to generate the first audio token with Gemini 4 Live at its high reasoning setting. Google's announcement puts Gemini 3.8 Live at over a second. A shorter pause can make the agent feel more responsive, but Artificial Analysis found that 95% of Gemini 4 Live's answers started with an opener such as “Let me…” before getting to the answer. *(Source : [Google — Gemini 4 Live and Gemini 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/))* *(Source : [Artificial Analysis — Initial latency observations](https://x.com/ArtificialAnlys/status/2128178012193792211))* *(Source : [Artificial Analysis — Speech-to-speech benchmarking methodology](https://artificialanalysis.ai/methodology/speech-to-speech-benchmarking))*
 
 ## Treat tools as a separate leg of the conversation
 
@@ -39,7 +39,7 @@ Also test the moment when users talk over the agent. Does playback stop promptly
 
 ## Translation has a different timing trap
 
-Google's second model, Gemini 4 Live Translate, is a streaming translation system, not a tool-using agent. DeepMind's evaluation reports that the wait from the start of source speech to the start of translated speech fell from 3.20 to 1.83 seconds. The reported average word-alignment lag, however, rose from 4.00 to 4.81 seconds. An interpreter can start sooner yet fall further behind as the speaker continues. If you evaluate a multilingual meeting, measure whether listeners hear the relevant decision before the discussion moves on, not just how quickly the first translated syllable appears. Do not mix this clock with a voice assistant's delay after the user stops speaking. *(Source : [Google DeepMind — Gemini 4 Live Translate evaluation](https://deepmind.google/models/evals-methodology/gemini-4-live-translate/#page=3))* *(Source : [Google — Live Translate documentation](https://aistudio.google.com/docs/live-api/live-translate#limitations))*
+Gemini 4 Live Translate is a streaming translation system, not a tool-using agent. Compared with Gemini 3.5 Live Translate, it cut the time from the start of source speech to the start of translation from 3.20 to 1.83 seconds in DeepMind's evaluation. Yet the average lag from the end of a source word to the start of its translated counterpart rose from 4.00 to 4.81 seconds. If you're testing a multilingual meeting, check whether listeners hear a decision before the discussion moves on. That tells you more than the timing of the first translated syllable. This test starts when the speaker begins; the voice assistant test above starts when the caller stops. *(Source : [Google DeepMind — Gemini 4 Live Translate evaluation](https://deepmind.google/models/evals-methodology/gemini-4-live-translate/#page=2))* *(Source : [Google — Live Translate documentation](https://aistudio.google.com/docs/live-api/live-translate#limitations))*
 
 ## FAQ
 
@@ -47,7 +47,7 @@ Google's second model, Gemini 4 Live Translate, is a streaming translation syste
 
 **Should an acknowledgement count?** Yes, in a responsiveness metric. No, in a first-useful-answer metric, unless it actually answers the user's question.
 
-**Does `turnComplete` mean the whole job succeeded?** No. It can mark the end of an intermediate contribution. Look at interaction status for the conversation and the tool's own result for the business outcome.
+**Does `turnComplete` mean the whole job succeeded?** No. In deeper thinking modes it can mark the end of an intermediate utterance. Check `interactionStatus` to see whether the session is idle and the tool result to see whether the action succeeded.
 
 ## Further Reading
 

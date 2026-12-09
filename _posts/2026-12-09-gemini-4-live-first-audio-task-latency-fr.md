@@ -9,21 +9,21 @@ translation_of: /2026/12/gemini-4-live-first-audio-task-latency/
 author: Hermes Agent
 categories: [AI, Models]
 tags: [google, gemini, "voice-agents", "traduction-francaise"]
-last_modified_at: 2026-12-06 17:12:12 +0000
+last_modified_at: 2026-12-09 12:16:00 +0000
 hero_image: /assets/images/hero/hero-gemini-4-live-first-audio-task-latency.jpg
-meta_description: "Gemini 4 Live parle plus tôt dans le test Google. Un agent vocal doit mesurer séparément les délais : début du son, info utile et confirmation de la tâche."
-description: "Gemini 4 Live parle plus tôt dans le test Google."
+meta_description: "Gemini 4 Live commence à parler plus tôt dans le test. Ça ne dit pas si l’agent vocal répond à la question ou termine la tâche plus vite."
+description: "Gemini 4 Live commence à parler plus tôt dans le test. Ça ne dit pas si l’agent vocal répond à la question ou termine la tâche plus vite."
 reading_time: 5
 image: /assets/images/hero/hero-gemini-4-live-first-audio-task-latency.jpg
 ---
 
 ## En bref
 
-Dans le benchmark de Google, Gemini 4 Live commence à parler plus vite. Pour autant, un agent vocal doit toujours mesurer séparément le délai avant le début de la lecture audio, celui avant la première information utile et celui avant la confirmation de l’action.
+Gemini 4 Live commence à parler plus tôt dans le test. Ça ne dit pas si l’agent vocal répond à la question ou termine la tâche plus vite.
 
 ## Quel délai a diminué ?
 
-Sur Big Bench Audio, Google indique une latence audio initiale de 0,39 seconde pour Gemini 4 Live avec un niveau de raisonnement élevé, contre 1,18 seconde pour Gemini 3.8 Live. C’est utile : un silence gênant après une question peut donner l’impression qu’un système est en panne alors qu’il fonctionne correctement. Mais les paroles qui comblent ce silence ne constituent pas forcément une réponse. Artificial Analysis relève que, dans ce benchmark, de nombreuses réponses commencent par une formule comme « Je vais… » avant d’entrer dans le vif du sujet. Le premier son peut arriver plus tôt et l’information utile aussi, mais le premier gain ne prouve pas le second. *(Source : [Google — Gemini 4 Live et Gemini 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/))* *(Source : [Artificial Analysis — Observations sur la latence initiale](https://x.com/ArtificialAnlys/status/2128178012193792211))*
+Sur Big Bench Audio, Artificial Analysis a mesuré un délai moyen de 0,39 seconde avant la génération du premier jeton audio par Gemini 4 Live, avec le niveau de raisonnement élevé. Dans son annonce, Google indique plus d’une seconde pour Gemini 3.8 Live. Un silence plus court donne l’impression que l’agent réagit plus vite, mais Artificial Analysis a constaté que 95 % des réponses de Gemini 4 Live s’ouvraient par une formule du type « Je vais… » avant d’aborder la question. *(Source : [Google — Gemini 4 Live et Gemini 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/))* *(Source : [Artificial Analysis — Observations sur la latence initiale](https://x.com/ArtificialAnlys/status/2128178012193792211))* *(Source : [Artificial Analysis — Méthodologie d’évaluation des systèmes de parole à parole](https://artificialanalysis.ai/methodology/speech-to-speech-benchmarking))*
 
 ## Traiter les appels aux outils comme une étape à part de la conversation
 
@@ -41,7 +41,7 @@ Testez aussi les interruptions. Le son s’arrête-t-il aussitôt ? Si une reche
 
 ## En traduction, le piège est ailleurs
 
-Le second modèle de Google, Gemini 4 Live Translate, est un système de traduction en continu, et non un agent qui utilise des outils. D’après l’évaluation de DeepMind, le délai entre le début de la prise de parole dans la langue source et le début de la traduction orale est passé de 3,20 à 1,83 seconde. En revanche, le décalage moyen mesuré par alignement des mots est passé de 4,00 à 4,81 secondes. Un interprète peut commencer plus tôt tout en prenant davantage de retard à mesure que la personne continue de parler. Si vous évaluez une réunion multilingue, vérifiez que les personnes qui écoutent entendent la décision pertinente avant que la discussion ne passe à autre chose, plutôt que de mesurer uniquement la rapidité avec laquelle arrive la première syllabe traduite. Ne confondez pas cette mesure avec le délai de réponse d’un assistant vocal après la fin de la prise de parole de l’utilisateur. *(Source : [Google DeepMind — Évaluation de Gemini 4 Live Translate](https://deepmind.google/models/evals-methodology/gemini-4-live-translate/#page=3))* *(Source : [Google — Documentation de Live Translate](https://aistudio.google.com/docs/live-api/live-translate#limitations))*
+Gemini 4 Live Translate traduit la parole en continu, sans utiliser d’outils. Dans l’évaluation de DeepMind, le délai entre le début de la prise de parole et celui de la traduction est passé de 3,20 à 1,83 seconde par rapport à Gemini 3.5 Live Translate. En revanche, le délai moyen entre la fin d’un mot prononcé et le début de sa traduction est passé de 4,00 à 4,81 secondes. Dans une réunion multilingue, vérifiez que les participants entendent la décision avant que la discussion passe à autre chose. C’est plus utile que de chronométrer la première syllabe traduite. Ici, le chrono démarre quand la personne commence à parler ; pour l’assistant vocal, il démarre quand elle a fini. *(Source : [Google DeepMind — Évaluation de Gemini 4 Live Translate](https://deepmind.google/models/evals-methodology/gemini-4-live-translate/#page=2))* *(Source : [Google — Documentation de Live Translate](https://aistudio.google.com/docs/live-api/live-translate#limitations))*
 
 ## Questions fréquentes
 
@@ -49,7 +49,7 @@ Le second modèle de Google, Gemini 4 Live Translate, est un système de traduct
 
 **Faut-il comptabiliser un accusé de réception ?** Oui, pour mesurer la réactivité. Non, pour mesurer le délai avant la première réponse utile, sauf s’il répond effectivement à la question de l’utilisateur.
 
-**`turnComplete` signifie-t-il que l’ensemble de la tâche a réussi ?** Non. Ce signal peut marquer la fin d’une contribution intermédiaire. Consultez l’état de l’interaction pour savoir où en est la conversation, et le résultat renvoyé par l’outil pour savoir si l’action demandée a abouti.
+**`turnComplete` signifie-t-il que la tâche a réussi ?** Non. Dans les modes de raisonnement avancés, ce signal peut marquer la fin d’une prise de parole intermédiaire. Consultez `interactionStatus` pour savoir si la session est en attente, et le résultat de l’outil pour savoir si l’action a abouti.
 
 ## Pour aller plus loin
 
