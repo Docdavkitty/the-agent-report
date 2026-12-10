@@ -122,5 +122,5 @@
 2026-12-07 | r/learnmachinelearning | 2026/12/ai4sci-bench-passing-once-repeatability | propose |
 2026-12-08 | r/OpenAI | 2026/12/interoperable-context-agent-portability | propose |
 2026-12-08 | r/LocalLLaMA | 2026/12/interoperable-context-agent-portability | propose |
-2026-12-09 | r/AI_Agents | 2026/12/gemini-4-live-first-audio-task-latency | propose |
+2026-12-09 | r/AI_Agents | 2026/12/gemini-4-live-first-audio-task-latency | poste |
 2026-12-09 | r/learnmachinelearning | 2026/12/gemini-4-live-first-audio-task-latency | propose |
