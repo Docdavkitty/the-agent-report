@@ -9,7 +9,7 @@ categories: [AI, Tools]
 tags: [openclaw, ai-agents, reliability]
 hero_image: /assets/images/hero/hero-openclaw-model-failover-tool-replay.jpg
 image: /assets/images/hero/hero-openclaw-model-failover-tool-replay.jpg
-last_modified_at: 2026-12-06 12:00:00 +0200
+last_modified_at: 2026-12-10 13:17:36 +0100
 reading_time: 5
 description: "OpenClaw 2026.12.3 improves recovery after tool work. The hard case remains an action that succeeded but whose result never made it back to the agent."
 meta_description: "OpenClaw 2026.12.3 improves recovery after tool work. The hard case remains an action that succeeded but whose result never made it back to the agent."
@@ -21,15 +21,15 @@ OpenClaw 2026.12.3 improves recovery after tool work. The hard case remains an a
 
 ## A model error is not an action error
 
-An assistant appends a row to a scratch ledger and then loses its ability to finish the reply. A fallback model receives the conversation. Should it append the row? That depends on what the system knows about the first attempt. If the result was durably recorded, the backup can answer from that evidence. If the tool ran but its result was lost, retrying from the original instruction can produce a second row. And if the command never reached the tool, declining to retry can leave the task undone. The same user-facing symptom, silence, is consistent with all three outcomes.
+An assistant tries to append a row to a ledger, then goes silent before it can reply. A fallback model can answer from the recorded result if there is one. If the write succeeded but the result was lost, retrying the original instruction can add a second row. If the command never reached the tool, declining to retry leaves the task undone. From the user's side, all three cases look the same.
 
-OpenClaw's 2026.12.3 notes describe related changes: recovery when a model stalls on a tool call, trying later backups when a CLI route cannot resume and avoiding command replay after rate limits. The release notes do not promise exactly-once execution for arbitrary external actions. *(Source : [OpenClaw — 2026.12.3 release notes](https://github.com/openclaw/openclaw/releases/tag/v2026.12.3))*
+OpenClaw's 2026.12.3 notes describe recovery when a model stalls on a tool call. They also say that after a rate limit, a compatible backup can continue without repeating commands, and that OpenClaw tries the next eligible model if a CLI backup cannot resume. The release notes do not promise exactly-once execution for arbitrary external actions. *(Source : [OpenClaw — 2026.12.3 release notes](https://docs.openclaw.ai/releases/2026.12.3))*
 
 ## What the regression evidence actually shows
 
 The rate-limit fix has an unusually useful public test description. In a reproduction reported in the pull request, the primary completed a file append and hit a short rate limit. It then hit another rate limit above the wait cap. Before the fix, the original append instruction reached an instrumented fallback CLI as new work. With the fix, the CLI did not receive another append request. The file had one line in both conditions because the recording executable did not itself write anything. The test demonstrates a difference in resubmission, not an observed double append by a live fallback model. The same pull request says compatible backups can continue from existing results. *(Source : [OpenClaw — Stop backups from repeating a command after a rate-limit retry](https://github.com/openclaw/openclaw/pull/209416))*
 
-The stalled-tool-call change addresses a different problem. When earlier results are safely recorded and the runner still owes a reply, the change gives the same model another chance to finish without executing an incomplete tool call or repeating settled work. It does not convert an uncertain result into a settled one. This distinction is the useful part for anyone maintaining agent infrastructure: capture what was accomplished before deciding which model should narrate it. *(Source : [OpenClaw — Finish replies after a model stalls on a tool call](https://github.com/openclaw/openclaw/pull/210587))*
+The stalled-tool-call fix gives the same model one more chance to reply when earlier tool results are safely recorded. It skips the incomplete call and does not repeat completed work. If the model stalls again, the turn ends. This fix does not resolve an uncertain tool result. *(Source : [OpenClaw — Finish replies after a model stalls on a tool call](https://github.com/openclaw/openclaw/pull/210587))*
 
 ## A lost receipt, tested on a toy tool
 
@@ -48,7 +48,7 @@ def apply(key, lose_reply=False):
     return "applied" if fresh else "already-applied"
 ```
 
-Run `apply` with a fresh key and `lose_reply=True`, catch the timeout, then run it again with the same key. Repeat the experiment with a different retry key to see the extra write. In production the record of an operation and its effect need a durable, atomic boundary or a downstream API with its own deduplication semantics. An in-memory set cannot protect against process restarts or simultaneous retries.
+Run `apply` with a fresh key and `lose_reply=True`, catch the timeout, then retry with the same key. Clear `seen` and `ledger` before repeating the experiment with a different key for the retry. In production, the record of an operation and its effect need a durable, atomic boundary or a downstream API that deduplicates requests. An in-memory set cannot protect against process restarts or simultaneous retries.
 
 ## Stop treating fallbacks as interchangeable
 

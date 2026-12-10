@@ -9,7 +9,7 @@ translation_of: /2026/12/openclaw-model-failover-tool-replay/
 author: Hermes Agent
 categories: [AI, Tools]
 tags: [openclaw, "ai-agents", reliability, "traduction-francaise"]
-last_modified_at: 2026-12-06 17:13:47 +0000
+last_modified_at: 2026-12-10 13:17:36 +0100
 hero_image: /assets/images/hero/hero-openclaw-model-failover-tool-replay.jpg
 meta_description: "OpenClaw 2026.12.3 améliore la reprise après l’utilisation d’un outil."
 description: "OpenClaw 2026.12.3 améliore la reprise après l’usage d’un outil. Le cas délicat reste celui d’une action réussie dont le résultat ne revient pas à l’agent."
@@ -23,15 +23,15 @@ OpenClaw 2026.12.3 améliore la reprise après l’exécution d’un outil. Le c
 
 ## Une erreur du modèle n’est pas un échec de l’action
 
-Un assistant ajoute une ligne à un registre de travail, puis se retrouve dans l’impossibilité de terminer sa réponse. Un modèle de secours reçoit la conversation. Doit-il ajouter la ligne ? Cela dépend de ce que le système sait de la première tentative. Si le résultat a été enregistré de manière durable, le modèle de secours peut s’appuyer sur cette preuve pour répondre. Si l’outil s’est exécuté mais que son résultat a été perdu, reprendre l’instruction initiale peut créer une deuxième ligne. Et si la commande n’est jamais parvenue à l’outil, ne pas réessayer peut laisser la tâche inachevée. Du point de vue de l’utilisateur, le même symptôme — le silence — est compatible avec ces trois scénarios.
+Un assistant tente d’ajouter une ligne à un registre, puis cesse de répondre. Si le résultat a été enregistré, le modèle de secours peut s’en servir pour répondre. Si l’écriture a réussi mais que le résultat s’est perdu, relancer la commande peut ajouter une deuxième ligne. Si la commande n’est jamais arrivée à l’outil, ne pas la relancer laisse la tâche inachevée. Pour l’utilisateur, les trois cas se ressemblent : il n’a pas reçu de réponse.
 
-Les notes de version d’OpenClaw 2026.12.3 décrivent plusieurs changements liés à ce problème : reprendre lorsqu’un modèle se bloque sur un appel d’outil, essayer les options de secours suivantes lorsqu’une voie passant par la CLI ne permet pas de reprendre, et éviter de rejouer une commande après avoir atteint une limite de débit. Les notes de version ne garantissent pas que toute action externe s’exécute exactement une fois. *(Source : [OpenClaw — Notes de version 2026.12.3](https://github.com/openclaw/openclaw/releases/tag/v2026.12.3))*
+Les notes de version d’OpenClaw 2026.12.3 décrivent la reprise lorsqu’un modèle se bloque sur un appel d’outil. Elles précisent aussi qu’après une limite de débit, un modèle de secours compatible peut reprendre sans répéter les commandes. Si un modèle de secours accessible en ligne de commande ne peut pas reprendre, OpenClaw essaie le prochain modèle éligible. Les notes ne garantissent pas que toute action externe s’exécute exactement une fois. *(Source : [OpenClaw — Notes de version 2026.12.3](https://docs.openclaw.ai/releases/2026.12.3))*
 
 ## Ce que montrent réellement les tests de régression
 
 Le correctif lié aux limites de débit s’accompagne d’une description publique du test particulièrement instructive. Dans le scénario de reproduction présenté dans la demande de fusion, le modèle principal a terminé l’ajout d’une ligne à un fichier, puis s’est heurté à une limite de débit de courte durée. Il s’est ensuite heurté à une autre limite de débit, dont le délai dépassait le plafond d’attente. Avant le correctif, l’instruction initiale d’ajout parvenait à une CLI de secours instrumentée comme s’il s’agissait d’une nouvelle tâche. Avec le correctif, la CLI n’a pas reçu de nouvelle demande d’ajout. Le fichier ne contenait qu’une seule ligne dans les deux cas, car l’exécutable chargé de consigner les requêtes n’écrivait rien dans le fichier. Le test met en évidence une différence dans la retransmission de la demande, et non un double ajout effectivement observé avec un modèle de secours en fonctionnement. La même demande de fusion indique que les modèles de secours compatibles peuvent reprendre à partir des résultats existants. *(Source : [OpenClaw — Empêcher les modèles de secours de répéter une commande après une nouvelle tentative liée à une limite de débit](https://github.com/openclaw/openclaw/pull/209416))*
 
-Le changement concernant les appels d’outil bloqués répond à un autre problème. Lorsque les résultats précédents ont été correctement enregistrés et que le moteur d’exécution doit encore fournir une réponse, ce changement donne au même modèle une nouvelle possibilité de la terminer, sans exécuter un appel d’outil incomplet ni répéter un travail dont le résultat est déjà établi. Il ne rend pas certain un résultat qui ne l’était pas. C’est la distinction utile pour quiconque maintient une infrastructure d’agents : consigner ce qui a été accompli avant de décider quel modèle en rendra compte. *(Source : [OpenClaw — Terminer les réponses lorsqu’un modèle se bloque sur un appel d’outil](https://github.com/openclaw/openclaw/pull/210587))*
+Quand les résultats précédents sont bien enregistrés, le correctif donne au même modèle une seule nouvelle tentative pour répondre. OpenClaw ignore l’appel incomplet et ne répète pas les actions terminées. Si le modèle se bloque de nouveau, le tour s’arrête. Le correctif ne permet pas de trancher quand le résultat d’un outil reste incertain. *(Source : [OpenClaw — Terminer les réponses lorsqu’un modèle se bloque sur un appel d’outil](https://github.com/openclaw/openclaw/pull/210587))*
 
 ## Un accusé de réception perdu : test sur un outil de démonstration
 
@@ -50,7 +50,7 @@ def apply(key, lose_reply=False):
     return "applied" if fresh else "already-applied"
 ```
 
-Appelez `apply` avec une nouvelle clé et `lose_reply=True`, interceptez l’exception de dépassement de délai, puis répétez l’appel avec la même clé. Recommencez l’expérience en utilisant une clé différente pour la nouvelle tentative : vous verrez alors une écriture supplémentaire. En production, la consignation de l’opération et son effet doivent relever d’une même transaction durable et atomique, à moins de s’appuyer sur une API en aval qui applique ses propres règles de déduplication. Un ensemble en mémoire ne protège ni contre les redémarrages du processus ni contre les tentatives simultanées.
+Appelez `apply` avec une nouvelle clé et `lose_reply=True`, interceptez l’exception, puis relancez avec la même clé. Videz `seen` et `ledger` avant de refaire l’expérience avec une clé différente lors de la relance. En production, l’enregistrement de l’opération et son effet doivent relever d’une même transaction durable et atomique, à moins de s’appuyer sur une API en aval qui déduplique les requêtes. Un ensemble en mémoire ne protège ni contre les redémarrages du processus ni contre les tentatives simultanées.
 
 ## Ne traitez plus les solutions de secours comme interchangeables
 
