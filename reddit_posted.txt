@@ -126,3 +126,5 @@
 2026-12-09 | r/learnmachinelearning | 2026/12/gemini-4-live-first-audio-task-latency | propose |
 2026-12-10 | r/LocalLLaMA | 2026/12/openclaw-model-failover-tool-replay | propose |
 2026-12-10 | r/OpenAI | 2026/12/openclaw-model-failover-tool-replay | propose |
+2026-12-11 | r/AI_Agents | 2026/12/molmoweb-2-visual-web-agent-evaluation | propose |
+2026-12-11 | r/learnmachinelearning | 2026/12/molmoweb-2-visual-web-agent-evaluation | propose |
