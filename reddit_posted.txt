@@ -131,3 +131,5 @@
 2026-12-14 | r/LocalLLaMA | 2026/12/minimax-deepseek-flash-m-plan-agent-cost | propose |
 2026-12-14 | r/OpenAI | 2026/12/minimax-deepseek-flash-m-plan-agent-cost | propose |
 2026-12-15 | r/codex | 2026/12/codex-cloud-exec-jsonl | poste |
+2026-12-15 | r/AI_Agents | 2026/12/minimax-deepseek-flash-m-plan-agent-cost | propose |
+2026-12-15 | r/learnmachinelearning | 2026/12/minimax-deepseek-flash-m-plan-agent-cost | propose |
