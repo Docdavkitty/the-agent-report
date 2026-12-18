@@ -137,3 +137,5 @@
 2026-12-16 | r/OpenAI | 2026/12/minimax-deepseek-flash-m-plan-agent-cost | propose |
 2026-12-17 | r/AI_Agents | 2026/12/minimax-deepseek-flash-m-plan-agent-cost | propose |
 2026-12-17 | r/learnmachinelearning | 2026/12/minimax-deepseek-flash-m-plan-agent-cost | propose |
+2026-12-18 | r/LocalLLaMA | 2026/12/minimax-deepseek-flash-m-plan-agent-cost | propose |
+2026-12-18 | r/OpenAI | 2026/12/minimax-deepseek-flash-m-plan-agent-cost | propose |
